@@ -80,7 +80,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.claude/hooks/worktree_create.py"
+            "command": "~/.claude/hooks/worktree_create.cmd"
           }
         ]
       }

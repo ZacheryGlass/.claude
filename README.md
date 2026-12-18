@@ -20,6 +20,8 @@ Claude Code is an interactive command-line interface that provides AI assistance
 - **`hooks/`** - Pre/Post-tool-use scripts:
   - `emoji_remover.py` - Post-edit hook that tells Claude to remove any emojis an edit adds
   - `emoji_remover.cmd` - Cross-platform wrapper that `settings.json` calls to run `emoji_remover.py` on Windows or macOS
+  - `worktree_create.py` - WorktreeCreate hook that drops the hash from generated worktree names and puts worktrees on `feat/<name>` branches
+  - `worktree_create.cmd` - Cross-platform wrapper that `settings.json` calls to run `worktree_create.py` on Windows or macOS
   - `github_issue_guard.py` - Guard for GitHub issue interactions (not enabled in `settings.json`)
   - `protect_claude_md.py` - Protection for critical configuration files (not enabled in `settings.json`)
 
