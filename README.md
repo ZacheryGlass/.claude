@@ -26,7 +26,7 @@ Claude Code is an interactive command-line interface that provides AI assistance
   - `protect_claude_md.py` - Protection for critical configuration files (not enabled in `settings.json`)
 
 - **`skills/`** - Reusable agent skills:
-  - `gemini-agent` - Delegates arbitrary tasks to Gemini CLI for a second opinion or token savings.
+  - `gemini-agent` - Delegates read-only tasks to Gemini through the Antigravity CLI (`agy`) for a second opinion or token savings.
   - `generate-goal` - Turns the current conversation into one self-contained `/goal` prompt, so a long discussion doesn't need summarizing by hand.
   - `git-worktree-prune` - Deletes stale git worktrees and local branches, keeping any that hold work found nowhere else.
   - `root-cause-tracing` - Traces a bug backward through the call stack, adding instrumentation as needed, to find the original trigger.

@@ -1,17 +1,19 @@
 ---
 name: gemini-agent
 description: >
-  Delegate tasks to Gemini CLI as an agent. Use when the user wants to offload token-heavy work to
-  Gemini, get a second opinion from a different model, or run Gemini with a custom system prompt.
-  Triggers include "use Gemini to review X", "ask Gemini to Y", "run Gemini on Z", "delegate to
-  Gemini", "have Gemini check X".
+  Delegate read-only tasks to Gemini through Google's Antigravity CLI (agy). Use when the user
+  wants to offload token-heavy work to Gemini, get a second opinion from a different model, or run
+  Gemini with a custom system prompt. Triggers include "use Gemini to review X", "ask Gemini to Y",
+  "run Gemini on Z", "delegate to Gemini", "have Gemini check X", "ask Antigravity to X".
 ---
 
 # Gemini Agent
 
-Delegates tasks to Gemini CLI in headless mode using `gemini_interface.py` from this skill's `scripts/` folder.
+Delegates tasks to the Antigravity CLI (`agy`) in headless mode using `gemini_interface.py` from this skill's `scripts/` folder.
 
-**Prerequisite:** Gemini CLI must be installed and on PATH (`gemini --version` should work). On Windows, run the script with `py` instead of `python3`.
+**Prerequisite:** `agy` on PATH and signed in once interactively (run `agy`). Install: `curl -fsSL https://antigravity.google/cli/install.sh | bash` (Windows: `install.ps1`). On Windows, run the script with `py` instead of `python3`.
+
+**Read-only:** the agent reads files under `--cwd`, but its file edits, shell commands, web and MCP calls are refused unless the user's own agy `permissions.allow` rules grant them. Don't delegate work that needs it to run tests or change files.
 
 ## Basic usage
 
@@ -23,7 +25,7 @@ python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
 
 ## With a system prompt file
 
-Pass any markdown file as a persona/role for Gemini. YAML frontmatter is stripped automatically.
+Pass any markdown file as a persona/role. YAML frontmatter is stripped automatically.
 
 ```bash
 python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
@@ -34,7 +36,7 @@ python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
 
 ## With a context file
 
-If you need Gemini to read a large existing file, attach it via the `--context-file` argument (which uses Gemini's `@file` syntax under the hood):
+To have the agent read a large existing file, pass it with `--context-file`. The agent gets its path and reads it itself; a file outside `--cwd` is added to the workspace.
 
 ```bash
 python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
@@ -50,11 +52,13 @@ python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--prompt` | required | Task prompt |
-| `--system-md` | none | Markdown file prepended as system instructions |
-| `--context-file` | none | File attached via `@path` in the prompt |
-| `--cwd` | current dir | Working directory for Gemini CLI |
-| `--model` | `gemini-3.1-pro-preview` | Gemini model ID |
-| `--verbose` | off | Stream all output; default is final response only |
+| `--system-md` | none | Markdown file prepended as instructions |
+| `--context-file` | none | File the agent reads for context |
+| `--cwd` | current dir | Working directory (agy's workspace) |
+| `--model` | agy's configured model | Model slug; `agy models` lists them (e.g. `gemini-4-neon-high`) |
+| `--verbose` | off | Stream the response, tool calls and agy diagnostics; default is final response only |
+
+Exits non-zero with `[agy <STATUS>: <error>]` on stderr when the run fails (not signed in, unknown model, timeout).
 
 ## Running in background (parallel with other work)
 
@@ -65,7 +69,7 @@ Bash("python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py --prompt
 
 ## Constructing good prompts
 
-Gemini has no conversation context. Include everything it needs:
+The agent has no conversation context. Include everything it needs:
 - Which files or components to examine
 - What specifically to look for
 - What format to return (e.g., "list issues with file:line references")
