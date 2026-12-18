@@ -9,6 +9,10 @@ import sys
 
 PREFIX = "feat"
 LOG = os.path.expanduser("~/.claude/hooks/worktree_create.log")
+# Generated names are a few words plus a hash (relaxed-newton-a1b2c3). Names a
+# person or script chose, such as run-goals' goal-01-r123-fix-issue-123456,
+# don't fit this shape and are kept as given: run-goals expects that path.
+GENERATED = re.compile(r"^([a-z]+(?:-[a-z]+){1,3})-[0-9a-f]{6}$")
 
 
 def git(cwd, *args, check=True):
@@ -45,7 +49,8 @@ def main():
     common = git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir")
     root = os.path.dirname(common.stdout.strip())
 
-    base = re.sub(r"-[0-9a-f]{6}$", "", data["name"])
+    generated = GENERATED.match(data["name"])
+    base = generated.group(1) if generated else data["name"]
     name, n = base, 1
     while True:
         path = os.path.join(root, ".claude", "worktrees", name)
