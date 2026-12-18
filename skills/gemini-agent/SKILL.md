@@ -11,12 +11,12 @@ description: >
 
 Delegates tasks to Gemini CLI in headless mode using `gemini_interface.py` from this skill's `scripts/` folder.
 
-**Prerequisite:** Gemini CLI must be installed and on PATH (`gemini --version` should work).
+**Prerequisite:** Gemini CLI must be installed and on PATH (`gemini --version` should work). On Windows, run the script with `py` instead of `python3`.
 
 ## Basic usage
 
 ```bash
-python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
+python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
   --prompt "<task prompt>" \
   --cwd "$(pwd)"
 ```
@@ -26,7 +26,7 @@ python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
 Pass any markdown file as a persona/role for Gemini. YAML frontmatter is stripped automatically.
 
 ```bash
-python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
+python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
   --prompt "<task prompt>" \
   --system-md /path/to/persona.md \
   --cwd "$(pwd)"
@@ -37,7 +37,7 @@ python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
 If you need Gemini to read a large existing file, attach it via the `--context-file` argument (which uses Gemini's `@file` syntax under the hood):
 
 ```bash
-python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
+python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
   --prompt "Review this file for security vulnerabilities." \
   --context-file src/auth/login.py \
   --cwd "$(pwd)"
@@ -60,7 +60,7 @@ python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py \
 
 ```bash
 # Launch as a background task so Claude can continue working in parallel
-Bash("python ~/.claude/skills/gemini-agent/scripts/gemini_interface.py --prompt '...' --cwd $(pwd)", run_in_background=true)
+Bash("python3 ~/.claude/skills/gemini-agent/scripts/gemini_interface.py --prompt '...' --cwd $(pwd)", run_in_background=true)
 ```
 
 ## Constructing good prompts

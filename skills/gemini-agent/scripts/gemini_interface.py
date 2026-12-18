@@ -1,8 +1,18 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
+
+
+def find_gemini():
+    """npm installs the CLI as gemini.cmd on Windows and gemini elsewhere."""
+    for name in (["gemini.cmd", "gemini"] if os.name == "nt" else ["gemini"]):
+        path = shutil.which(name)
+        if path:
+            return path
+    sys.exit("Gemini CLI not found on PATH (`gemini --version` should work)")
 
 
 def main():
@@ -42,7 +52,7 @@ def main():
     output_format = "text" if args.verbose else "stream-json"
 
     # -p = non-interactive (headless) mode; --approval-mode=plan = read-only tools only
-    cmd = ["gemini.cmd", "-p", full_prompt, "--approval-mode=plan", "-o", output_format, "-m", args.model]
+    cmd = [find_gemini(), "-p", full_prompt, "--approval-mode=plan", "-o", output_format, "-m", args.model]
 
     process = subprocess.Popen(
         cmd,
