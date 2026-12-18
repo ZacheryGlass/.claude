@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # cleanup_goals.sh — remove leftover run-goals worktrees and branches.
 #
-# Scope: ONLY worktrees under .claude/worktrees/goal-* and branches named
-# worktree-goal-*. Dry-run by default; --apply to execute; --force to discard
+# Scope: ONLY worktrees under .claude/worktrees/goal-* and run-goals branches
+# (worktree-goal-*, or <prefix>/goal-* from a WorktreeCreate hook). Dry-run by default; --apply to execute; --force to discard
 # dirty worktrees and unmerged branches. For repo-wide cleanup with full
 # cross-ref reachability checks, use the /git-worktree-prune skill instead.
 set -u
@@ -16,7 +16,7 @@ cat <<'EOF'
 Usage: cleanup_goals.sh [-r DIR] [--apply] [--force]
 
 Removes leftover run-goals worktrees (.claude/worktrees/goal-*) and local
-branches (worktree-goal-*).
+branches (worktree-goal-*, or <prefix>/goal-* from a WorktreeCreate hook).
 
 Safety (without --force):
   - a worktree is removed only if it has no uncommitted/untracked changes
@@ -57,6 +57,15 @@ default_ref() {
 }
 DEF="$(default_ref)"
 
+# run-goals branches: Claude Code's worktree-goal-<slug>, or <prefix>/goal-<slug>
+# when a WorktreeCreate hook renames them. Those slugs start <index>-r<pid>-.
+is_goal_branch() {
+  case "$1" in
+    worktree-goal-*|*/goal-[0-9]*-r[0-9]*) return 0 ;;
+  esac
+  return 1
+}
+
 MODE="dry-run"
 [ "$APPLY" -eq 1 ] && MODE="apply"
 echo "repo: $REPO"
@@ -74,9 +83,9 @@ cur_branch=""
 
 process_worktree() {
   local wt="$1" br="$2"
-  case "$br" in worktree-goal-*) ;; *)
+  if ! is_goal_branch "$br"; then
     case "$wt" in */.claude/worktrees/goal-*) ;; *) return ;; esac
-  esac
+  fi
   SEEN_BRANCHES="$SEEN_BRANCHES $br"
 
   # Unlock stale session locks: claude locks the worktree with its pid in the
@@ -125,10 +134,11 @@ process_worktree() {
   if [ -n "$dirty" ] && [ "$FORCE" -eq 0 ]; then
     return   # worktree kept -> branch stays checked out
   fi
-  case "$br" in
-    worktree-goal-*) delete_branch "$br" "$unique" ;;
-    *) echo "LEAVE  branch $br -- outside worktree-goal-* scope" ;;
-  esac
+  if is_goal_branch "$br"; then
+    delete_branch "$br" "$unique"
+  else
+    echo "LEAVE  branch $br -- not a run-goals branch"
+  fi
 }
 
 delete_branch() {
@@ -163,8 +173,9 @@ while IFS= read -r line; do
   esac
 done < <(git -C "$REPO" worktree list --porcelain)
 
-# --- Pass 2: orphan worktree-goal-* branches (worktree already removed) ----
-for br in $(git -C "$REPO" for-each-ref --format='%(refname:short)' 'refs/heads/worktree-goal-*'); do
+# --- Pass 2: orphan run-goals branches (worktree already removed) ---------
+for br in $(git -C "$REPO" for-each-ref --format='%(refname:lstrip=2)' refs/heads/); do
+  is_goal_branch "$br" || continue
   case " $SEEN_BRANCHES " in *" $br "*) continue ;; esac
   unique="$(git -C "$REPO" rev-list --count "$DEF..$br" 2>/dev/null || echo '?')"
   delete_branch "$br" "$unique"

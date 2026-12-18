@@ -6,7 +6,7 @@ argument-hint: [goal ...]
 
 # run-goals
 
-Fan out goal prompts to parallel `claude -p "/goal ..."` sessions using the native /goal loop. Each session runs in its own worktree (`worktree-goal-<slug>` branch) so parallel edits never collide.
+Fan out goal prompts to parallel `claude -p "/goal ..."` sessions using the native /goal loop. Each session runs in its own worktree (`worktree-goal-<slug>` branch, or `<prefix>/goal-<slug>` if a WorktreeCreate hook renames it) so parallel edits never collide.
 
 **Zero-persistence contract:** goal prompts pass as `-g` args (no files). The run dir is a mktemp dir deleted on exit — the script's stdout is the only artifact. Zero-work worktrees are auto-pruned at end of run; work-bearing branches survive only until reviewed, then `cleanup_goals.sh` removes them.
 

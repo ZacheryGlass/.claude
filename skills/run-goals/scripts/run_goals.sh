@@ -129,6 +129,16 @@ slugify_text() {
     | sed 's/^-*//;s/-*$//' | cut -c1-32
 }
 
+# A goal's own branches. Claude Code names them worktree-goal-<slug>; a
+# WorktreeCreate hook may pick another prefix (feat/goal-<slug>). The slug
+# carries this run's PID, so no other branch ends in goal-<slug>.
+goal_branches() {
+  git -C "$REPO" for-each-ref --format='%(refname:lstrip=2)' refs/heads/ \
+    | while IFS= read -r b; do
+        case "$b" in worktree-goal-"$1"|*/goal-"$1") echo "$b" ;; esac
+      done
+}
+
 slugify_file() {
   basename "$1" | sed 's/\.[^.]*$//' | tr '[:upper:]' '[:lower:]' \
     | tr -cs 'a-z0-9' '-' | sed 's/^[0-9-]*//;s/-*$//' | cut -c1-32
@@ -343,7 +353,11 @@ if [ "$WORKTREE" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
     unique="$(git -C "$wt" rev-list --count "$DEF..HEAD" 2>/dev/null || echo '?')"
     if [ -z "$dirty" ] && [ "$unique" = "0" ]; then
       if git -C "$REPO" worktree remove "$wt" >/dev/null 2>&1; then
-        git -C "$REPO" branch -D "$br" >/dev/null 2>&1
+        # delete only goal branches with nothing beyond $DEF (no commit lost)
+        for b in $(goal_branches "$slug"); do
+          [ "$(git -C "$REPO" rev-list --count "$DEF..$b" 2>/dev/null)" = "0" ] \
+            && git -C "$REPO" branch -D "$b" >/dev/null 2>&1
+        done
         echo "pruned: goal-$slug (no work produced)"
       else
         echo "kept:   goal-$slug (prune failed — clean up manually)"; leftovers=1
