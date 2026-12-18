@@ -74,6 +74,16 @@
           }
         ]
       }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/worktree_create.py"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
