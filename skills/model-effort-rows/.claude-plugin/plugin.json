@@ -1,0 +1,6 @@
+{
+  "name": "model-effort-rows",
+  "version": "0.1.0",
+  "description": "Buttons under the message box: one click switches the effort level or the model",
+  "types": "./types/index.d.ts"
+}
